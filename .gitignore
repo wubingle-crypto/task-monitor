@@ -1,0 +1,4 @@
+# Git ignore task monitor artifacts
+__pycache__/
+*.pyc
+.DS_Store
