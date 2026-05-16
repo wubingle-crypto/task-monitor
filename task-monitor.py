@@ -360,28 +360,29 @@ function ht(){document.getElementById('toast').classList.remove('show')}
 async function api(u,b){return fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})}).then(r=>r.json())}
 function kp(p){st('Kill PID '+p+'?','confirm','<button class="btn-yes" onclick="dk('+p+')">Yes</button><button class="btn-no" onclick="ht()">Cancel</button>')}
 async function dk(p){const r=await api('/api/kill/'+p,{confirm:true});st(r.msg||r.error||'OK',r.ok?'success':'error');ht();setTimeout(fetchData,1000)}
-function sa(s,a){const l={open:'Open',restart:'Restart'};st((l[a]||a)+' '+s+'?','confirm','<button class="btn-yes" onclick="ds(\\''+s+'\\',\\''+a+'\\')">Yes</button><button class="btn-no" onclick="ht()">Cancel</button>')}
+function sa(s,a){const l={open:'Open',restart:'Restart'};st((l[a]||a)+' '+s+'?','confirm','<button class="btn-yes" onclick="ds(\''+s+'\',\''+a+'\')">Yes</button><button class="btn-no" onclick="ht()">Cancel</button>')}
 async function ds(s,a){const r=await api('/api/service/'+s+'/'+a,{confirm:true});st(r.msg||r.error||'OK',r.ok?'success':'error');ht()}
 function render(d){
 const now=new Date();document.getElementById('ts').textContent='Updated: '+now.toLocaleString();
-// System info
 const sy=d.system||{};
 const upt=sy.uptime?Math.floor(sy.uptime/86400)+'d '+Math.floor((sy.uptime%86400)/3600)+'h '+Math.floor((sy.uptime%3600)/60)+'m':'?';
 document.getElementById('sys-info').innerHTML=
-'<div class="sys-item"><div class="val">'+(sy.cpu_cores||'?')+'</div><div class="label">CPU Cores</div></div>'+
-'<div class="sys-item"><div class="val">'+(sy.mem_total_gb||'?')+' GB</div><div class="label">Memory</div></div>'+
-'<div class="sys-item"><div class="val">'+upt+'</div><div class="label">Uptime</div></div>'+
-'<div class="sys-item"><div class="val">'+now.toLocaleDateString()+'</div><div class="label">Date</div></div>';
-// Processes
+`<div class="sys-item"><div class="val">${sy.cpu_cores||'?'}</div><div class="label">CPU Cores</div></div>`+
+`<div class="sys-item"><div class="val">${sy.mem_total_gb||'?'} GB</div><div class="label">Memory</div></div>`+
+`<div class="sys-item"><div class="val">${upt}</div><div class="label">Uptime</div></div>`+
+`<div class="sys-item"><div class="val">${now.toLocaleDateString()}</div><div class="label">Date</div></div>`;
 const pe=document.getElementById('proc-list');const p=d.processes||[];document.getElementById('proc-count').textContent=p.length;
-pe.innerHTML=p.length?p.map(x=>'<div class="item"><div class="item-row"><span><strong>'+(x.name||'?')+'</strong> <span class="ts-sm">'+(x.cmd||'').slice(0,60)+'</span></span><span><span class="ppid">&#8593;'+(x.ppid||'?')+'</span> <span class="pid">PID '+x.pid+'</span> <button class="act-btn danger" onclick="kp('+x.pid+')">kill</button></span></div><div class="row2"><span class="ts-sm">CPU '+x.cpu+'% MEM '+x.mem+'%</span></div></div>').join(''):'<div class="empty">No matching processes</div>';
-// Ports
+pe.innerHTML=p.length?p.map(x=>
+`<div class="item"><div class="item-row"><span><strong>${x.name||'?'}</strong> <span class="ts-sm">${(x.cmd||'').slice(0,60)}</span></span><span><span class="ppid">&#8593;${x.ppid||'?'}</span> <span class="pid">PID ${x.pid}</span> <button class="act-btn danger" onclick="kp(${x.pid})">kill</button></span></div><div class="row2"><span class="ts-sm">CPU ${x.cpu}% MEM ${x.mem}%</span></div></div>`
+).join(''):'<div class="empty">No matching processes</div>';
 const poe=document.getElementById('port-list');const po=d.ports||[];document.getElementById('port-count').textContent=po.length;
-poe.innerHTML=po.length?po.map(x=>'<div class="item item-row"><span><span class="tag" style="background:#1a3a2e;color:#22c55e">'+x.port+'</span> <strong>'+(x.name||'?')+'</strong> <span class="ts-sm">'+x.host+'</span></span><span class="pid">PID '+x.pid+' <button class="act-btn danger" onclick="kp('+x.pid+')">kill</button></span></div>').join(''):'<div class="empty">No listening ports</div>';
-// Services
+poe.innerHTML=po.length?po.map(x=>
+`<div class="item item-row"><span><span class="tag" style="background:#1a3a2e;color:#22c55e">${x.port}</span> <strong>${x.name||'?'}</strong> <span class="ts-sm">${x.host}</span></span><span class="pid">PID ${x.pid} <button class="act-btn danger" onclick="kp(${x.pid})">kill</button></span></div>`
+).join(''):'<div class="empty">No listening ports</div>';
 const se=document.getElementById('services-list');const sv=d.services||{};
-const acts=['open','restart'];
-se.innerHTML=Object.keys(sv).length?Object.entries(sv).map(([k,v])=>'<div class="item item-row"><span>'+dot(v)+' <strong>'+k+'</strong> <span class="ts-sm">'+v+'</span></span><span>'+acts.filter(a=>a==='open'||a==='restart').map(a=>'<button class="act-btn" onclick="sa(\\''+k+'\\',\\''+a+'\\')">'+a+'</button>').join('')+'</span></div>').join(''):'<div class="empty">No services configured. Edit <code>monitor-config.json</code> to add them.</div>';
+se.innerHTML=Object.keys(sv).length?Object.entries(sv).map(([k,v])=>
+`<div class="item item-row"><span>${dot(v)} <strong>${k}</strong> <span class="ts-sm">${v}</span></span><span><button class="act-btn" onclick="sa('${k}','open')">open</button><button class="act-btn" onclick="sa('${k}','restart')">restart</button></span></div>`
+).join(''):'<div class="empty">No services configured. Edit <code>monitor-config.json</code> to add them.';
 }
 fetchData();setInterval(fetchData,5000);
 </script></body></html>"""
